@@ -87,8 +87,15 @@ fn again(trial: &Value) -> Result<Trial, String> {
         "generated" => return Err(unknown()),
         other => return Err(format!("the source `{other}` of `{name}` is not known")),
     };
-    let trial = report.trials.into_iter().next();
-    trial.ok_or_else(|| format!("`{name}` was not judged"))
+    let mut judged = report
+        .trials
+        .into_iter()
+        .next()
+        .ok_or_else(|| format!("`{name}` was not judged"))?;
+    // Saved answers come back at once. Keep the time the program took when the report was made;
+    // reports from before `elapsedMs` have none.
+    judged.elapsed = std::time::Duration::from_millis(trial["elapsedMs"].as_u64().unwrap_or(0));
+    Ok(judged)
 }
 
 /// What to say about a trial whose outcome is not the one in the file.

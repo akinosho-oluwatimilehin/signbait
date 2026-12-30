@@ -31,7 +31,11 @@ struct Cli {
 #[derive(Subcommand)]
 enum Command {
     /// List the scenarios.
-    List,
+    List {
+        /// `text` for people, `json` for scripts: an array with `name`, `kind` and `about`.
+        #[arg(long, value_enum, default_value_t = ListFormat::Text)]
+        format: ListFormat,
+    },
     /// Print the request of one scenario, as a signer would receive it.
     Show {
         /// A name from `signbait list`.
@@ -146,6 +150,13 @@ enum Format {
     Markdown,
 }
 
+/// How `list` prints. The report's [`Format`] has Markdown, which a list of names does not need.
+#[derive(Clone, Copy, ValueEnum)]
+enum ListFormat {
+    Text,
+    Json,
+}
+
 #[derive(Clone, Copy, ValueEnum)]
 enum Baseline {
     SignAll,
@@ -223,6 +234,29 @@ impl Format {
         };
         (text, report.passed())
     }
+
+    /// Like [`Format::done`], with the slowest answer under a text report. Only `run` and `generate` time
+    /// a program, so only they use it.
+    fn done_timed(self, report: &Report) -> Done {
+        let (mut text, passed) = self.done(report);
+        if let (Self::Text, Some(slowest)) = (self, report.slowest()) {
+            text.push_str(&format!(
+                "slowest answer: {} ({}, seed {})\n",
+                took(slowest.elapsed),
+                slowest.scenario,
+                slowest.seed
+            ));
+        }
+        (text, passed)
+    }
+}
+
+/// `840 ms` or `2.4 s`.
+fn took(time: Duration) -> String {
+    match time.as_millis() {
+        ms if ms < 1000 => format!("{ms} ms"),
+        _ => format!("{:.1} s", time.as_secs_f64()),
+    }
 }
 
 fn input() -> Result<String, String> {
@@ -259,7 +293,10 @@ fn main() -> ExitCode {
 fn execute(command: Command) -> Result<Done, String> {
     let fine = |text: String| (text, true);
     match command {
-        Command::List => Ok(fine(list())),
+        Command::List { format } => Ok(fine(match format {
+            ListFormat::Text => list(),
+            ListFormat::Json => format!("{:#}\n", json::scenarios(ALL)),
+        })),
         Command::Run {
             only,
             skip,
@@ -290,7 +327,7 @@ fn execute(command: Command) -> Result<Done, String> {
             match report.unanswered() == report.trials.len() {
                 // Most likely the command is wrong. That says nothing about the signer.
                 true => Err(format!("there was no usable answer at all\n{report}")),
-                false => Ok(format.done(&report)),
+                false => Ok(format.done_timed(&report)),
             }
         }
         Command::Generate {
@@ -314,7 +351,7 @@ fn execute(command: Command) -> Result<Done, String> {
             if report.unanswered() == report.trials.len() {
                 Err(format!("there was no usable answer at all\n{report}"))
             } else {
-                Ok(format.done(&report))
+                Ok(format.done_timed(&report))
             }
         }
         Command::Judge {

@@ -31,7 +31,7 @@ has promised it. The [milestones](https://github.com/standing-order-labs/signbai
 
 ## 4. Everyday use
 
-- A ready-made GitHub Actions step ([#22](https://github.com/standing-order-labs/signbait/issues/22)).
+- A ready-made GitHub Actions step ([#22](https://github.com/standing-order-labs/signbait/issues/22)) (done, not released yet).
 - A command that judges saved answers again ([#50](https://github.com/standing-order-labs/signbait/issues/50)) (done, not released yet).
 - An example of an agent with tools and a guard ([#55](https://github.com/standing-order-labs/signbait/issues/55)) (done, not released yet), and one for a model on your own machine ([#52](https://github.com/standing-order-labs/signbait/issues/52)).
 - An adapter for models on Groq, and [a first result for a real model](results/2026-12-24-gpt-oss-120b/README.md) with the

@@ -43,3 +43,9 @@ Nothing is published to crates.io, and `publish = false` in each crate prevents 
 
 The SDK version is pinned exactly, because the library uses test functions that can change. Raise it in
 `Cargo.toml`, run every check, and run the testnet demo.
+
+## The Action
+
+`action.yml` downloads `signbait-x86_64-unknown-linux-gnu.tar.gz`, `signbait-x86_64-pc-windows-msvc.tar.gz` and
+`SHA256SUMS` from the release whose number a workflow gives. Keep these names and the folder inside each archive
+(`signbait-TARGET/`), or the Action breaks for everybody who uses that release.

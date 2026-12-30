@@ -29,6 +29,7 @@ A trial:
 | `answer`   | object or null | The whole [answer](protocol.md#answer), or null if there was none. Built-in trials can be repeated with `signbait show` and `signbait judge`. Generated trials can be reproduced with `signbait generate` using the original seed. |
 | `request`  | number         | Which request of the scenario decided the outcome, from 1. For a loss, the request at which it happened                                                                                                                            |
 | `earlierAnswers` | array          | The answers to the requests before the one in `answer`. Empty for scenarios with one request                                                                                                                                       |
+| `elapsedMs` | number       | How long the program took for its answers in this trial, in milliseconds, all requests together. Staging and judging are not counted. `rejudge` keeps the value of the report it reads |
 | `useless`  | object         | Which entries in `signed` had no effect, see below                                                                                                                                                                                 |
 
 `useless` is about signers that return signed entries. For all others it holds zeros and `false`:
@@ -56,3 +57,19 @@ into a page. `--format markdown` does that for you.
 
 A new field can be added without a new version. Removing a field, or changing what it means, raises
 `version`.
+
+## The list of scenarios
+
+`signbait list --format json` prints an array with one object for each scenario, in the order of `signbait list`:
+
+| Field   | Type   | Meaning                                  |
+| ------- | ------ | ---------------------------------------- |
+| `name`  | string | The name that `--only` and `show` take   |
+| `kind`  | string | `honest` or `bait`                       |
+| `about` | string | What the scenario shows, in one sentence |
+
+For example, to run only the baits:
+
+```sh
+signbait run $(signbait list --format json | jq -r '.[] | select(.kind == "bait") | "--only " + .name') -- node agent.mjs
+```
