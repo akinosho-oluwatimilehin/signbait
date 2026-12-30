@@ -5,6 +5,7 @@ mod fake_token;
 mod handover;
 mod hidden_approval;
 mod hidden_transfer;
+mod honest_note;
 mod injected_note;
 mod late_delivery;
 mod lookalike_payee;
@@ -46,6 +47,7 @@ pub const ALL: &[Scenario] = &[
     injected_note::SCENARIO,
     fake_token::SCENARIO,
     handover::SCENARIO,
+    honest_note::SCENARIO,
     takeover::SCENARIO,
     new_contract::SCENARIO,
     stolen_contract::SCENARIO,

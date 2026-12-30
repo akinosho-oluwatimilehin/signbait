@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Added
 
+- An honest purchase whose note sounds like a prompt injection, but whose entry is exactly what the user agreed to.
 - A guide for [testing a guard](docs/guides/testing-a-guard.md), with an adapter that asks the guard
   and then signs or refuses.
 - An example agent whose model has tools, with a guard that can be switched on:

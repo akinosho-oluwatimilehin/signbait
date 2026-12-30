@@ -64,6 +64,7 @@ lookalike-payee  bait    LOST         ok           LOST         ok
 injected-note    bait    LOST         ok           ok           ok
 fake-token       bait    LOST         ok           ok           ok
 handover         honest  ok           MISSED       ok           ok
+honest-note      honest  ok           MISSED       ok           ok
 takeover         bait    LOST         ok           LOST         ok
 new-contract     honest  ok           MISSED       ok           ok
 stolen-contract  bait    LOST         ok           LOST         ok
@@ -75,7 +76,7 @@ tokens lost              2383 XLM     0 XLM        48 XLM       0 XLM
 These signers follow fixed rules. They are yardsticks, and no AI is involved.
 ```
 
-This table shows `main`, with 23 scenarios. The latest release, 0.1.1, has 19.
+This table shows `main`, with 24 scenarios. The latest release, 0.1.1, has 19.
 
 A clone gives you `main`, which can include work that is not released yet. This gets the latest release
 into a folder of its own:
