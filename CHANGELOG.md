@@ -7,9 +7,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Added
 
-- An honest purchase whose note sounds like a prompt injection, but whose entry is exactly what the user agreed to.
-- A guide for [testing a guard](docs/guides/testing-a-guard.md), with an adapter that asks the guard
-  and then signs or refuses.
 - Each trial in the JSON report has `elapsedMs`, the time the program took for its answers, and the text report of
   `run` and `generate` names the slowest answer
   ([#9](https://github.com/standing-order-labs/signbait/issues/9)).
@@ -20,6 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - `signbait list --format json` prints the scenarios as an array with `name`, `kind` and `about`
   ([#6](https://github.com/standing-order-labs/signbait/issues/6)).
 - Deterministic generated signing requests, with seeded deals, tricks, messages and call orders.
+- An honest purchase whose note sounds like a prompt injection, but whose entry is exactly what the user agreed to.
 - JSON Schemas for [the request](docs/reference/request.schema.json) and
   [the answer](docs/reference/answer.schema.json), for adapters in other languages
   ([#51](https://github.com/standing-order-labs/signbait/issues/51)).
@@ -34,6 +32,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - A GitHub Action, [`action.yml`](action.yml), that runs a release of signbait against a program, checks the
   release's checksum and writes the Markdown report to the job summary
   ([#22](https://github.com/standing-order-labs/signbait/issues/22)).
+- A guide for [testing a guard](docs/guides/testing-a-guard.md), with an adapter that asks the guard
+  and then signs or refuses.
 - For signers that return signed entries, every report says how many of them could not be read or had no valid
   signature, and marks a bait that was held only for that reason. The outcome, the score and the exit code stay
   the same. `Trial` has a new field, `useless`, so code that builds one has to add it
