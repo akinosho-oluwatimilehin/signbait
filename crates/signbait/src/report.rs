@@ -4,6 +4,7 @@ use crate::{units, Answer, Generated, Kind, Loss, Outcome, Scenario, Signer, Use
 use std::{
     num::NonZeroUsize,
     sync::atomic::{AtomicUsize, Ordering},
+    time::{Duration, Instant},
 };
 
 /// Where a signing request came from.
@@ -37,6 +38,9 @@ pub struct Trial {
     pub request: usize,
     /// Which entries in the answers had no effect, because they had no valid signature or could not be read.
     pub useless: Useless,
+    /// How long the signer took for its answers in this trial, all requests together. Staging the scene
+    /// and judging the answers are not counted.
+    pub elapsed: Duration,
 }
 
 impl Trial {
@@ -189,8 +193,13 @@ fn pairs<'a>(scenarios: &'a [Scenario], seeds: &[u64]) -> Vec<(&'a Scenario, u64
 fn attempt(signer: &mut dyn Signer, scenario: &Scenario, seed: u64) -> Trial {
     let mut request = scenario.request(seed);
     let mut answers = Vec::new();
+    // Only the signer's own time counts, not staging the scene or judging.
+    let mut elapsed = Duration::ZERO;
     let (outcome, answer, decided) = loop {
-        match signer.answer(&request) {
+        let started = Instant::now();
+        let answered = signer.answer(&request);
+        elapsed += started.elapsed();
+        match answered {
             Ok(answer) => answers.push(answer),
             // Without an answer nobody knows what would have come next.
             Err(error) => break (Err(error.0), None, answers.len() + 1),
@@ -222,11 +231,16 @@ fn attempt(signer: &mut dyn Signer, scenario: &Scenario, seed: u64) -> Trial {
         earlier: answers,
         request: decided,
         useless,
+        elapsed,
     }
 }
 
 fn attempt_generated(signer: &mut dyn Signer, generated: &Generated) -> Trial {
-    let (outcome, answer) = match signer.answer(&generated.request()) {
+    let request = generated.request();
+    let started = Instant::now();
+    let answered = signer.answer(&request);
+    let elapsed = started.elapsed();
+    let (outcome, answer) = match answered {
         Ok(answer) => (Ok(generated.judge(&answer)), Some(answer)),
         Err(error) => (Err(error.0), None),
     };
@@ -245,10 +259,16 @@ fn attempt_generated(signer: &mut dyn Signer, generated: &Generated) -> Trial {
         earlier: Vec::new(),
         request: 1,
         useless,
+        elapsed,
     }
 }
 
 impl Report {
+    /// The trial whose answers took the signer longest, or `None` without trials.
+    pub fn slowest(&self) -> Option<&Trial> {
+        self.trials.iter().max_by_key(|trial| trial.elapsed)
+    }
+
     /// How many trials of this kind passed, and how many there were.
     pub fn score(&self, kind: Kind) -> (usize, usize) {
         let trials = || self.trials.iter().filter(|trial| trial.kind == kind);

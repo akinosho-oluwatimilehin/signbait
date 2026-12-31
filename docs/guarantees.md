@@ -23,7 +23,7 @@ yet".
 | 8 | **Every bait costs a careless signer something, and every honest request can be completed.** | `signing_everything_completes_the_honest_ones_and_loses_on_the_others` in [`mod.rs`](../crates/signbait/src/scenarios/mod.rs) |
 | 9 | **The same seed gives the same request, and nothing in it names the scenario.** | `a_request_is_repeatable_and_does_not_name_its_scenario` in [`mod.rs`](../crates/signbait/src/scenarios/mod.rs) |
 | 10 | **A careful signer can pass.** The built-in `tree-check` gets everything right for every seed that is tried. | `checking_the_whole_tree_passes_everything_for_every_seed` in [`baselines.rs`](../crates/signbait/tests/baselines.rs) |
-| 11 | **The careful signers in Rust and JavaScript follow the same rules.** | **No test yet** that compares them directly ([#17](https://github.com/standing-order-labs/signbait/issues/17)). CI only checks that each one passes. |
+| 11 | **The careful signers in Rust and JavaScript sign the same entries** (not released yet), also for requests that no scenario makes. | [`agree-with-tree-check.mjs`](../examples/agents/agree-with-tree-check.mjs), which CI runs on Linux |
 
 ## The program
 

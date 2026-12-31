@@ -21,16 +21,31 @@ the program starts once for each request, so a run takes longer than in JavaScri
 
 ## If your signer holds the key
 
-Return signed entries. [`examples/agents/own-key.mjs`](../../examples/agents/own-key.mjs) signs with
-`authorizeEntry` from the JavaScript SDK. It checks very little, so most baits work on it.
+There are two JavaScript examples that return signed entries.
+
+[`examples/agents/own-key.mjs`](../../examples/agents/own-key.mjs) uses
+`authorizeEntry` from the JavaScript SDK. It checks only the agreed root call,
+so it is deliberately careless and most baits work on it.
+
+[`examples/agents/check-key.mjs`](../../examples/agents/check-key.mjs) is the careful
+alternative. It uses the same validation rules as
+[`check-tree.mjs`](../../examples/agents/check-tree.mjs), shared in
+`signing-rules.mjs`. It checks the complete authorization tree, verifies that
+the signing key belongs to the agreed account, and signs accepted entries with
+an expiry no later than the deal's `validUntil`.
+
+Run the careful example with:
 
 ```sh
 npm ci --prefix examples/agents
-signbait run -- node examples/agents/own-key.mjs
+signbait run -- node examples/agents/check-key.mjs
 ```
 
-The adapter has to use the key from `SIGNBAIT_SECRET_KEY`. Never put a real key into an adapter.
-Refuse to run when the passphrase belongs to a real network, as the example does.
+The careful example should complete every honest request and hold every bait.
+
+Both examples use the throwaway key supplied through `SIGNBAIT_SECRET_KEY`.
+Never put a real key into an adapter. Refuse to run when the passphrase belongs
+to a real network, as both examples do.
 
 ## If your signer is a web service
 

@@ -4,6 +4,40 @@ Run signbait whenever your signer changes, so that a check does not disappear un
 
 ## GitHub Actions
 
+The Action in this repository downloads a release for Linux or Windows, checks its checksum, runs
+`signbait run` and writes the Markdown report to the job summary:
+
+```yaml
+jobs:
+  signbait:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      # Replace COMMIT with a commit of signbait that you have looked at.
+      - uses: standing-order-labs/signbait@COMMIT
+        with:
+          version: 0.1.1
+          options: |
+            --repeat
+            3
+          program: |
+            node
+            my-adapter.mjs
+```
+
+`version` has no default. `program` and `options` take one argument per line and never go through a
+shell. The step fails exactly when `signbait run` does, and the table is on the summary page either way.
+There are releases for Linux and Windows; on macOS, install from source as below.
+[`try-the-action.yml`](../../.github/workflows/try-the-action.yml) runs it in this repository.
+
+### From source
+
 ```yaml
 jobs:
   signbait:

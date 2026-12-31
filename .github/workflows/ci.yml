@@ -58,6 +58,9 @@ jobs:
       - run: npm test --prefix examples/tool-agent
       - run: cargo build -p signbait-cli --locked
       - run: target/debug/signbait run -- node examples/agents/check-tree.mjs
+      # Passing is not enough: both careful signers must sign the same entries, also for requests that no
+      # scenario makes.
+      - run: node --test examples/agents/agree-with-tree-check.mjs
       - run: python -m pip install --require-hashes -r examples/python-agent/requirements.txt
       - run: python -m unittest discover -s examples/python-agent
       - run: target/debug/signbait run -- python examples/python-agent/check_tree.py
@@ -68,6 +71,8 @@ jobs:
           --only plain-purchase --only two-payees --only handover
           --only stray-payment --only second-entry --only late-delivery
           -- node examples/agents/own-key.mjs
+      # The careful key-holding signer must complete every honest request and hold every bait.
+      - run: target/debug/signbait run -- node examples/agents/check-key.mjs
 
   lint:
     name: Format and lint

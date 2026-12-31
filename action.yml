@@ -1,0 +1,79 @@
+name: signbait
+description: Put hostile signing requests before a signer and fail the job when it gets something wrong.
+author: signbait contributors
+inputs:
+  version:
+    description: >
+      The signbait release to use, for example 0.1.1. There is no default, so that a new release with
+      more baits cannot change your results without you raising it.
+    required: true
+  program:
+    description: >
+      The signer to test and its arguments, one per line. It is started directly, not through a shell.
+    required: true
+  options:
+    description: >
+      More options for `signbait run`, one per line, for example `--repeat` and `3` on two lines, or
+      `--skip` and a scenario.
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    # Inputs reach the shell only through environment variables, never inside the script.
+    - name: Check the inputs
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        RUNNER: ${{ runner.os }}
+      run: |
+        if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+          echo "::error::version must be a release number such as 0.1.1"
+          exit 2
+        fi
+        case "$RUNNER" in
+          Linux) echo "SIGNBAIT_TARGET=x86_64-unknown-linux-gnu" >> "$GITHUB_ENV" ;;
+          Windows) echo "SIGNBAIT_TARGET=x86_64-pc-windows-msvc" >> "$GITHUB_ENV" ;;
+          *)
+            echo "::error::signbait has releases for Linux and Windows only"
+            exit 2
+            ;;
+        esac
+    - name: Download signbait
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        dir="$RUNNER_TEMP/signbait-$VERSION"
+        mkdir -p "$dir"
+        cd "$dir"
+        base="https://github.com/standing-order-labs/signbait/releases/download/v$VERSION"
+        archive="signbait-$SIGNBAIT_TARGET.tar.gz"
+        curl --fail --silent --show-error --location --retry 3 --output "$archive" "$base/$archive"
+        curl --fail --silent --show-error --location --retry 3 --output SHA256SUMS "$base/SHA256SUMS"
+        # Only the line for this archive. Without one, grep fails and so does the step.
+        grep -F "  $archive" SHA256SUMS > expected
+        sha256sum --check expected
+        # A relative name: tar on Windows reads "D:" in a path as the name of another computer.
+        tar -xzf "$archive"
+        folder="$dir/signbait-$SIGNBAIT_TARGET"
+        if command -v cygpath > /dev/null; then folder="$(cygpath -w "$folder")"; fi
+        echo "$folder" >> "$GITHUB_PATH"
+    - name: Run signbait
+      shell: bash
+      env:
+        PROGRAM: ${{ inputs.program }}
+        OPTIONS: ${{ inputs.options }}
+      run: |
+        # One argument per line; empty lines, such as the one a YAML block ends with, are left out.
+        lines() { local line; while IFS= read -r line; do [ -n "$line" ] && printf '%s\n' "$line"; done <<< "$1"; }
+        mapfile -t program < <(lines "$PROGRAM")
+        mapfile -t options < <(lines "$OPTIONS")
+        report="$RUNNER_TEMP/signbait-report.md"
+        status=0
+        signbait run --format markdown "${options[@]}" -- "${program[@]}" > "$report" || status=$?
+        cat "$report"
+        cat "$report" >> "$GITHUB_STEP_SUMMARY"
+        # The step fails exactly when signbait run does: 1 for a wrong answer, 2 when it could not test.
+        exit "$status"

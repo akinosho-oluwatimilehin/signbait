@@ -1,7 +1,7 @@
 # Command line
 
 ```text
-signbait list
+signbait list [--format text|json]
 signbait show SCENARIO [--seed N]
 signbait run [OPTIONS] -- PROGRAM [ARGS]...
 signbait judge SCENARIO [--seed N] [--format FORMAT]
@@ -24,6 +24,10 @@ signbait baselines [--seed N]
 
 One line for each scenario: name, kind, and what it shows.
 
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `--format FORMAT` | `text` | `text`, or `json`: an array with `name`, `kind` (`honest` or `bait`) and `about` for each scenario, in the same order. See [the fields](json.md#the-list-of-scenarios) |
+
 ## `show`
 
 Prints the [request](protocol.md) of one scenario as JSON. The same seed always gives the same request.
@@ -45,6 +49,10 @@ and with `SIGNBAIT_SECRET_KEY` set.
 | `--format FORMAT` | `text` | `text`, `json` ([fields](json.md)) or `markdown` |
 
 In a terminal, a counter on standard error shows how many requests are done.
+
+The text report of `run` and `generate` ends with the slowest answer, for example
+`slowest answer: 2.4 s (raised-price, seed 3)`. A signer that needs too long may miss the ledger that it signs for.
+The JSON report has the time of every trial in `elapsedMs`. `--timeout` is what fails a slow answer.
 
 The Markdown table shows the trials that went wrong first, missing answers among them. Within each group
 the order is the one in which the trials ran. The text and JSON reports keep that order throughout.

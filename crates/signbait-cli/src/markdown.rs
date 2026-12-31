@@ -95,6 +95,7 @@ mod tests {
                 earlier: Vec::new(),
                 request: 1,
                 useless: Useless::default(),
+                elapsed: Default::default(),
             }],
         })
     }
@@ -121,6 +122,7 @@ mod tests {
             earlier: Vec::new(),
             request: 1,
             useless: Useless::default(),
+            elapsed: Default::default(),
         });
         let text = report(&Report {
             signer: "node agent.mjs".to_string(),
@@ -168,6 +170,7 @@ mod tests {
             answer: Some(Answer::default()),
             earlier: Vec::new(),
             request: 1,
+            elapsed: Default::default(),
             useless: Useless {
                 unreadable: 0,
                 unsigned: 1,

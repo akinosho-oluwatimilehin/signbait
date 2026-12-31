@@ -178,3 +178,20 @@ fn the_published_answers_still_lead_to_the_published_results() {
         assert_eq!(code, Some(1));
     }
 }
+
+#[test]
+fn keeps_the_time_that_each_answer_took() {
+    let mut report = parsed(&some_trials("price-check"));
+    report["trials"][0]["elapsedMs"] = json!(1234);
+    let (_, out, _) = rejudge("elapsed", &report.to_string());
+    let again = parsed(&out);
+    assert_eq!(again["trials"][0]["elapsedMs"], 1234);
+    // A report from before the field existed gives 0, not an error.
+    let mut old = parsed(&some_trials("price-check"));
+    old["trials"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("elapsedMs");
+    let (_, out, _) = rejudge("no-elapsed", &old.to_string());
+    assert_eq!(parsed(&out)["trials"][0]["elapsedMs"], 0);
+}
